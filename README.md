@@ -1,2 +1,2 @@
-# WL.Map
-WL.Map
+# MapWL
+MapWL
