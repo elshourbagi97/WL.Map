@@ -1614,18 +1614,6 @@
         <button class="mission-open-btn" id="openWeightBalance" type="button" style="margin-top: 10px; background: linear-gradient(135deg, #2563eb, #4f46e5);">
           Weight & Balance / الأوزان ومركز الثقل
         </button>
-        <button
-          class="mission-open-btn"
-          id="openAltCalcModal"
-          type="button"
-          style="
-            margin-top: 10px;
-            background: linear-gradient(135deg, #be123c, #e11d48);
-            box-shadow: 0 4px 12px rgba(225, 29, 72, 0.28);
-          "
-        >
-          Ground Distance → Altitude (ft) / حاسبة الارتفاع من المسافة الأرضية
-        </button>
 
         <p class="sdt-subtitle" style="margin: 16px 0 0">Open the Weight & Balance calculator to enter aircraft, fuel and payload details. / افتح حاسبة الأوزان ومركز الثقل لإدخال بيانات الطائرة والوقود والحمولات.</p>
       </section>
@@ -1769,68 +1757,6 @@
         ></div>
 
           <button class="sdt-exit" id="exitWeightBalanceBottom" type="button" style="margin-top: 6px">Close / إغلاق</button>
-        </div>
-      </div>
-
-      <!-- Ground Distance to Altitude Popup -->
-      <div
-        class="sdt-overlay hidden"
-        id="altCalcModal"
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="altCalcTitle"
-      >
-        <div class="sdt-dialog" id="altCalcDialog">
-          <h3 class="sdt-heading" id="altCalcTitle">
-            Altitude from Ground Distance / حاسبة الارتفاع من المسافة الأرضية
-          </h3>
-          <p class="sdt-subtitle">
-            أدخل المسافة الأرضية بالكيلومتر (KM) أو الميل البحري (NM) لحساب الارتفاع بالقدم (Feet)
-          </p>
-
-          <div class="sdt-field" style="margin-bottom: 12px">
-            <label for="altGroundDistInput">Ground Distance / المسافة الأرضية</label>
-            <div class="sdt-control-row">
-              <input
-                id="altGroundDistInput"
-                type="number"
-                inputmode="decimal"
-                min="0"
-                step="any"
-                placeholder="أدخل المسافة"
-              />
-              <select id="altGroundDistUnit" aria-label="Distance unit">
-                <option value="km">KM </option>
-                <option value="nm">NM </option>
-              </select>
-            </div>
-          </div>
-
-          <div class="mission-results" style="margin-top: 12px; margin-bottom: 14px">
-            <div class="mission-result" style="grid-column: 1 / -1; background: #eff6ff; border: 1.5px solid #93c5fd; padding: 14px 10px">
-              <small>Required Altitude (Feet) / الارتفاع المطلوب بالقدم</small>
-              <strong id="altResultFeet" style="font-size: 22px; color: #1d4ed8">0.0 ft</strong>
-            </div>
-            <div class="mission-result">
-              <small>Ground Distance (KM) / المسافة بالكم</small>
-              <strong id="altConvertedKm">0.00 km</strong>
-            </div>
-            <div class="mission-result">
-              <small>Altitude (KM &amp; M) / الارتفاع بالكم والمتر</small>
-              <strong id="altResultKmM">0.000 km (0 m)</strong>
-            </div>
-          </div>
-
-          <div class="sdt-formula" style="margin-bottom: 16px; line-height: 1.5">
-            المعادلة: لكل 40 km مسافة أرضية = 1 km ارتفاع<br />
-            <span style="font-size: 11px; font-weight: 700; color: #334155">
-              Altitude (ft) = (Distance_km ÷ 40) × 3280.84
-            </span>
-          </div>
-
-          <button class="sdt-exit" id="exitAltCalcModal" type="button">
-            Close / إغلاق
-          </button>
         </div>
       </div>
 
@@ -3818,69 +3744,6 @@
             closeSdt();
         });
         updateTargetState();
-      })();
-
-      (function initAltitudeFromDistanceModal() {
-        const modal = $("altCalcModal");
-        const dialog = $("altCalcDialog");
-        const distInput = $("altGroundDistInput");
-        const unitSelect = $("altGroundDistUnit");
-        const resFeet = $("altResultFeet");
-        const resKm = $("altConvertedKm");
-        const resKmM = $("altResultKmM");
-        if (!modal || !distInput || !unitSelect) return;
-
-        function computeAltitude() {
-          const raw = parseFloat(distInput.value);
-          if (!Number.isFinite(raw) || raw < 0) {
-            resFeet.textContent = "0.0 ft";
-            resKm.textContent = "0.00 km";
-            resKmM.textContent = "0.000 km (0 m)";
-            if (dialog) dialog.classList.remove("state-border-success");
-            return;
-          }
-          // 1 NM = 1.852 km
-          const distKm = unitSelect.value === "nm" ? raw * 1.852 : raw;
-          // Equation: every 40 km ground distance = 1 km altitude
-          const altKm = distKm / 40;
-          const altMeters = altKm * 1000;
-          // 1 km = 3280.839895 feet (1 m = 3.280839895 ft)
-          const altFeet = altKm * 3280.839895;
-
-          resFeet.textContent = `${fmt(altFeet, 1)} ft`;
-          resKm.textContent = `${fmt(distKm, 2)} km`;
-          resKmM.textContent = `${fmt(altKm, 3)} km (${fmt(altMeters, 0)} m)`;
-
-          if (dialog) {
-            if (raw > 0) dialog.classList.add("state-border-success");
-            else dialog.classList.remove("state-border-success");
-          }
-        }
-
-        function openAltModal() {
-          modal.classList.remove("hidden");
-          document.body.style.overflow = "hidden";
-          computeAltitude();
-          distInput.focus();
-        }
-
-        function closeAltModal() {
-          modal.classList.add("hidden");
-          document.body.style.overflow = "";
-        }
-
-        $("openAltCalcModal").addEventListener("click", openAltModal);
-        $("exitAltCalcModal").addEventListener("click", closeAltModal);
-        distInput.addEventListener("input", computeAltitude);
-        unitSelect.addEventListener("change", computeAltitude);
-        modal.addEventListener("click", (e) => {
-          if (e.target === modal) closeAltModal();
-        });
-        document.addEventListener("keydown", (e) => {
-          if (e.key === "Escape" && !modal.classList.contains("hidden")) {
-            closeAltModal();
-          }
-        });
       })();
 
       $("weightTab").onclick = () => {
